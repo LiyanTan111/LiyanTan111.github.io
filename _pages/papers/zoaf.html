@@ -2,12 +2,12 @@
 layout: project
 permalink: /papers/zoaf/
 title: "ZOAF: Towards Efficient Zeroth-Order Optimization for Analog/RF Circuit Design"
-description: "ZOAF recovers descent directions for analog/RF circuit sizing straight from a handful of black-box simulations, with no surrogate model: best median value on every reported figure of merit and 1.3–3.8× fewer simulator calls to convergence."
+description: "ZOAF sizes analog/RF circuits with gradients estimated from a few black-box simulations: shared zeroth-order probes give the sensitivities of the objective and every specification, and a trust-region LP turns them into feasible, low-power designs. 79 of 80 runs feasible and the lowest mean power on all eight benchmark circuits."
 paper:
   short: ZOAF
   short_html: "<em>ZO</em>AF"
   subtitle: "Towards Efficient Zeroth-Order Optimization for Analog/RF Circuit Design"
-  tagline: "Descent directions straight from the simulator. No surrogate, no adjoint."
+  tagline: "Every simulation tells you how the objective and every spec move. ZOAF listens to all of them."
   authors:
     - Liyan Tan
     - Yequan Zhao
@@ -19,41 +19,42 @@ paper:
   affiliations:
     - University of California, Santa Barbara
     - National Institute of Standards and Technology
-  venue: "Under review"
-  venue_meta: "arXiv preprint"
+  venue: "arXiv 2026"
+  venue_meta: "arXiv"
   year: 2026
   date: "2026-06-01"
   arxiv: "2606.02869"
   doi: "10.48550/arXiv.2606.02869"
   code: "https://github.com/LiyanTan111/ZOAF"
-  og_image: /images/papers/zoaf-method.png
-  tldr: "Analog/RF circuit optimizers usually have to choose between expensive surrogate models and slow evolutionary search. ZOAF instead recovers descent directions straight from a handful of black-box simulations, reaching convergence with 1.3–3.8× fewer simulator calls."
+  og_image: /images/papers/zoaf-workflow.png
+  tldr: "Analog/RF circuit sizing must lower a design objective while satisfying many specifications, under a tight simulation budget and without simulator gradients. ZOAF estimates the gradients of the objective and of every specification margin from the same few black-box simulations and turns them into feasibility-aware trust-region LP steps. On eight power-minimization benchmarks with 13–69 design variables it finds feasible designs in 79 of 80 runs, achieves the lowest mean power on every circuit, and reaches feasibility fastest on six."
   figures:
-    - src: /images/papers/zoaf-method.png
+    - src: /images/papers/zoaf-workflow.png
       kind: method
-      alt: "Multi-start clipped zeroth-order optimizer illustrated on a multimodal landscape"
+      alt: "ZOAF workflow: warm start, SPICE simulation, gradient estimation and trust-region LP update"
+    - src: /images/papers/zoaf-convergence.png
+      kind: result
+      alt: "Convergence of ZOAF and six baselines on four circuits"
   stats:
-    - value: "1.3–3.8×"
-      label: "fewer simulator calls to match each baseline's final median"
-    - value: "5.7×"
-      label: "lower median peaking than the best baseline (22-parameter amplifier)"
-    - value: "180×"
-      label: "higher gain–bandwidth product than CMA-ES on the three-stage op-amp"
-    - value: "−57.7 dB"
-      label: "mean return loss over 10 runs on the RF matching network"
+    - value: "79 / 80"
+      label: "runs reach a feasible design across eight circuits"
+    - value: "8 / 8"
+      label: "circuits where ZOAF has the lowest mean power"
+    - value: "6–44%"
+      label: "lower mean power than the better Bayesian-optimization baseline"
+    - value: "29 / 30"
+      label: "feasible runs on three non-power objectives"
   nav:
     - id: overview
       label: Overview
     - id: method
       label: Method
-    - id: playground
-      label: Playground
-    - id: amplifier
-      label: 22-param amp
-    - id: opamp
-      label: Op-amp
-    - id: rf
-      label: RF match
+    - id: results
+      label: Results
+    - id: ablation
+      label: Ablation
+    - id: objectives
+      label: Beyond power
     - id: faq
       label: FAQ
     - id: cite
@@ -62,19 +63,19 @@ paper:
     - /assets/js/zoaf.js
   faq:
     - q: "What problem does ZOAF solve?"
-      a: "Optimizing analog and RF circuit parameters when the simulator is a black box, so gradients are unavailable and every evaluation is expensive."
-    - q: "Why not just use gradient-based optimization?"
-      a: "Classical gradient-based methods need access to simulator internals or an adjoint implementation. Commercial analog/RF simulators expose neither, so the gradient simply is not available."
-    - q: "How does ZOAF differ from Bayesian optimization, CMA-ES, or other black-box baselines?"
-      a: "Surrogate methods such as TuRBO, AutoCkt and DNN-Opt fit a model of the circuit response and optimize that model, which is expensive to build and sensitive to hyperparameters. Population heuristics such as CMA-ES, DE and PSO need many evaluations. ZOAF is surrogate-free: it estimates descent directions directly from a small number of simulations and takes gradient-style steps, converging with 1.3–3.8× fewer simulator calls."
-    - q: "What are the three main components?"
-      a: "A hybrid ZO schedule that switches between random-direction ZO for budget-efficient exploration and coordinate-wise ZO for accurate late-stage refinement; one-shot quasi-random multi-start to focus the evaluation budget; and a sliding-window monitor that triggers early stops and box-projected updates to keep parameters within feasible ranges."
-    - q: "What circuits was it evaluated on, and does it need simulator source code?"
-      a: "Three distinct schematics, including a 22-parameter two-stage cascaded amplifier where ZOAF shows up to an order-of-magnitude advantage in median peaking. It needs no source code — the simulator is treated strictly as a black box mapping design parameters to a figure of merit."
-    - q: "What comes next?"
-      a: "Extending the framework toward uncertainty-aware design: stochastic zeroth-order optimization to handle process variations in nanoscale circuits, and distributionally robust circuit optimization that accounts for distribution shift in those variations."
+      a: "Transistor-level sizing of analog/RF circuits: minimize a design objective such as power, area, or an inverse bandwidth while satisfying many performance specifications, when the SPICE simulator is a black box and every evaluation is expensive."
+    - q: "How is it different from penalized zeroth-order optimization?"
+      a: "A penalized method folds the objective and all specification violations into one scalar and follows its estimated gradient. ZOAF keeps them separate: since each simulation returns the objective and every specification margin, the same perturbations give one gradient per output, and a trust-region linear program uses all of them to choose a step that lowers the objective while keeping each linearized margin satisfied."
+    - q: "How does it keep the simulation cost low?"
+      a: "It starts each stage with random-direction estimation, which needs only a few simulations per step, and switches to coordinate-wise estimation for precise refinement when progress stalls and the budget allows. Broyden updates reuse the estimated Jacobian across steps without extra simulations, and on circuits with more than 32 variables ZOAF stays in random-direction mode to preserve the budget."
+    - q: "What was it evaluated on?"
+      a: "Eight transistor-level circuits with 13–69 design variables in 45 nm PTM and sky130: a two-stage op-amp, two OTAs, three AnalogGym three-stage amplifiers and two LNAs, all simulated with ngspice, against TuRBO, tSS-BO, CMA-ES, COBYLA, DNN-Opt and AutoCkt under identical budgets. It was further evaluated on bandwidth maximization, inductor-area minimization and figure-of-merit maximization."
+    - q: "Does it need tuning per circuit?"
+      a: "No. One set of constants is used for every circuit and objective, and varying the window length, the number of random directions or the probe radius changes the median final power by less than 2% on average."
+    - q: "Is the code available?"
+      a: "Yes, at github.com/LiyanTan111/ZOAF."
   abstract: >-
-    Circuit optimization is an indispensable step in analog/RF IC design. Classical fast gradient-based optimization methods are typically infeasible due to lack of access to simulator source code and the technical barriers to implementing adjoint methods. Therefore, surrogate-based black-box optimization is widely used in practice; however, it can be costly to build and sensitive to hyperparameters, whereas population heuristics often suffer from slow convergence and large evaluation counts under tight simulator-call budgets. To address these limitations, we propose the Zeroth-Order Analog/RF Framework (ZOAF), which recovers gradient-descent directions from a small number of black-box circuit simulations, combining the benefits of both gradient-based optimization and black-box optimization. We also employ several surrogate-free techniques to improve the efficiency and accuracy, including (1) a hybrid ZO scheduling method that switches between random-direction ZO for budget-efficient exploration and coordinate-wise ZO for accurate late-stage refinement, (2) one-shot quasi-random multi-start to focus evaluations, and (3) a sliding-window monitor that triggers early stops and box-projected updates to maintain feasibility. Evaluated on three distinct schematics, ZOAF consistently outperforms state-of-the-art baselines, achieving the best median final value on every reported figure of merit — with up to an order-of-magnitude advantage in median peaking on the 22-parameter two-stage amplifier — together with the most robust worst-case behavior across seeds, while reducing simulator calls to convergence by 1.3–3.8×.
+    Circuit optimization is an indispensable step in analog/RF IC design. Classical fast gradient-based optimization methods are often infeasible due to inaccessible simulator source code and the difficulty of implementing adjoint methods. Surrogate-based black-box optimization is widely used but can be costly and sensitive to hyperparameters, while population heuristics often converge slowly under tight simulation budgets. To address these limitations, we propose ZOAF, a Zeroth-Order Optimization framework for Analog/RF circuits that extracts gradient information from a few black-box circuit simulations, enabling gradient-guided optimization without simulator derivatives. Since each circuit evaluation returns the design objective and all specification metrics, ZOAF estimates their sensitivities from shared zeroth-order probes and takes feasibility-aware trust-region linear-programming steps. On eight power-minimization benchmarks with 13–69 design variables, ZOAF finds feasible designs in 79 of 80 runs, achieves the lowest mean power on every circuit, and requires the fewest simulations to reach feasibility on six circuits. Its mean power is up to 15% lower than the best-performing baseline among six competing methods. Beyond power minimization, we further evaluate ZOAF on bandwidth maximization, inductor-area minimization, and figure-of-merit maximization under power constraints. Across these three additional tasks with 24–69 variables, ZOAF finds feasible designs in 29 of 30 runs and reaches feasibility with the fewest simulations on all three.
   bibtex: |
     @article{tan2026zoaf,
       title   = {ZOAF: Towards Efficient Zeroth-Order Optimization for Analog/RF Circuit Design},
@@ -86,171 +87,146 @@ paper:
 <section class="pp-section" id="overview">
   <div class="pp-wrap">
     <p class="pp-eyebrow reveal">Overview</p>
-    <h2 class="pp-h2 reveal">Gradient-style search for a simulator that gives no gradients.</h2>
-    <p class="pp-lead reveal">Sizing an analog/RF circuit means tuning resistors, capacitors, device sizes and biases until gain, bandwidth, ripple or return loss meet their targets. Every candidate costs a SPICE or EM simulation, and commercial simulators expose no gradients, so adjoint-based optimization is off the table.</p>
-    <p class="reveal">The usual answers each pay a price. Surrogate-based Bayesian optimization has to fit and tune a model of the circuit response; population heuristics such as CMA-ES, DE and PSO burn through the simulator budget. <strong>ZOAF</strong> takes a third route: it estimates descent directions from a handful of <strong>paired black-box simulations</strong> and takes gradient-style steps, with no surrogate and no simulator hooks.</p>
-    <div class="pp-tldr reveal"><b>TL;DR</b><p>Across an RF matching network and two amplifiers under equal simulator-call budgets, ZOAF reaches the <strong>best median final value on every reported figure of merit</strong>, has the most robust worst case across seeds, and matches each baseline's final median with <strong>1.3&ndash;3.8&times; fewer simulator calls</strong>.</p></div>
-    <div class="pp-widget reveal" id="w-flow">
+    <h2 class="pp-h2 reveal">Gradient-guided sizing, with every specification in the loop.</h2>
+    <p class="pp-lead reveal">Sizing an analog/RF circuit means lowering power, area or noise while gain, bandwidth, phase margin, noise figure and a dozen other specifications all stay in bounds. Every candidate costs a SPICE simulation, and the simulator offers no gradients.</p>
+    <p class="reveal">Yet each simulation already reports the objective <em>and</em> every specification. <strong>ZOAF</strong> uses that: a few perturbed simulations give the gradient of each output at once, and a <strong>trust-region linear program</strong> turns them into a step that lowers the objective while keeping every linearized specification satisfied. No surrogate model, no policy training, no simulator hooks.</p>
+    <div class="pp-tldr reveal"><b>TL;DR</b><p>On eight power-minimization benchmarks with 13&ndash;69 design variables, ZOAF finds a feasible design in <strong>79 of 80 runs</strong>, achieves the <strong>lowest mean power on every circuit</strong> and reaches feasibility fastest on six, at the wall-clock cost of CMA-ES. On three further objectives it succeeds in 29 of 30 runs.</p></div>
+    <div class="pp-widget reveal" id="w-step">
       <div class="pp-widget__head">
         <div>
-          <p class="pp-widget__title">How ZOAF spends a simulator budget <span class="pp-tag">Interactive</span></p>
-          <p class="pp-widget__sub">The whole method on one page: a quasi-random pool, cheap random-direction steps, precise coordinate steps, and a monitor that decides when to switch or restart. The replay is a real ZOAF run on a toy landscape; click a stage to read what it does.</p>
+          <p class="pp-widget__title">One ZOAF step at a time <span class="pp-tag">Interactive</span></p>
+          <p class="pp-widget__sub">A two-parameter toy: power rises toward the top right, and the shaded regions violate spec A or spec B. Each step probes the simulator, linearizes the objective and both specs, and solves an LP inside the trust region (dashed box). Switch to a penalized ZO method that follows one scalar instead.</p>
         </div>
-        <div class="pp-pipe__btns"><button type="button" class="pp-btn pp-btn--sm" id="flow-reset">Reset</button><button type="button" class="pp-btn pp-btn--sm" id="flow-step">Step</button><button type="button" class="pp-btn pp-btn--sm pp-btn--primary" id="flow-play">Play</button></div>
+        <div class="pp-seg" id="seg-step" role="group" aria-label="Method">
+          <button type="button" data-value="zoaf" aria-pressed="true">ZOAF</button>
+          <button type="button" data-value="pen" aria-pressed="false">Penalized ZO</button>
+        </div>
       </div>
-      <div class="pp-chart" id="chart-flow"></div>
-      <p class="pp-pipe__cap" id="flow-cap" aria-live="polite" style="margin-top:.6rem"></p>
+      <div class="pp-frames">
+        <div class="pp-chart" id="chart-step"></div>
+        <div class="pp-frames__side">
+          <div class="pp-toy__stats">
+            <div class="pp-toy__stat"><span>Simulations</span><b id="st-sims">0</b></div>
+            <div class="pp-toy__stat is-ours"><span>Power of current design<small>normalized</small></span><b id="st-pow">&ndash;</b></div>
+            <div class="pp-toy__stat"><span>Specs satisfied</span><b id="st-feas">&ndash;</b></div>
+            <div class="pp-toy__stat"><span>Trust region &eta;</span><b id="st-eta">&ndash;</b></div>
+          </div>
+          <p class="pp-pipe__cap" id="step-cap" aria-live="polite" style="margin:0"></p>
+          <div class="pp-pipe__btns"><button type="button" class="pp-btn pp-btn--sm" id="step-reset">Reset</button><button type="button" class="pp-btn pp-btn--sm" id="step-one">Step</button><button type="button" class="pp-btn pp-btn--sm pp-btn--primary" id="step-play">Play</button></div>
+        </div>
+      </div>
+      <div class="pp-legend"><span><i style="background:var(--s-ours)"></i>accepted design</span><span><i style="background:var(--s-mezo)"></i>probe</span><span><i class="sq" style="background:#fff;box-shadow:inset 0 0 0 1.5px #98a2b1"></i>Sobol warm-start point</span><span><i style="background:#e2a33b"></i>best feasible design (star)</span></div>
+      <p class="pp-caption">An illustration of the algorithm on a made-up landscape, not experimental data.</p>
     </div>
-    <details class="pp-details reveal"><summary>The paper&rsquo;s static figure</summary>
-    <figure class="pp-figure" style="margin-top:.8rem">
-      <img src="{{ site.baseurl }}/images/papers/zoaf-method.png" alt="Multi-start clipped zeroth-order optimizer illustrated on a multimodal landscape">
-      <figcaption><strong>The multi-start clipped ZO optimizer.</strong> A one-shot quasi-random pool places a handful of candidates on a rugged objective; each step estimates a descent direction from a few black-box probes, and box-projected updates carry the surviving start to the optimum while a poor start is stopped early.</figcaption>
-    </figure>
-    </details>
   </div>
 </section>
 
 <section class="pp-section pp-section--tint" id="method">
   <div class="pp-wrap">
     <p class="pp-eyebrow reveal">Method</p>
-    <h2 class="pp-h2 reveal">Coarse random directions, then fine coordinates.</h2>
-    <p class="pp-lead reveal">Each query runs the simulator at a design vector \(x\) inside its box \([\ell, u]\). ZOAF turns symmetric two-point probes into a gradient estimate, and chooses how to spend probes depending on how close the search is to a good basin.</p>
+    <h2 class="pp-h2 reveal">Shared probes, one LP, a budget-aware search.</h2>
+    <p class="pp-lead reveal">ZOAF solves \(\min_x c(x)\) subject to \(s_i(x)\ge 0\) over a normalized design box, where \(c\) is the scaled design objective and each \(s_i\) is a normalized specification margin. One simulation returns the whole vector \(F(x)=[c(x);\,s(x)]\).</p>
     <div class="pp-cards">
-      <div class="pp-card reveal"><span class="pp-card__num">1</span><h3>Hybrid RGE &rarr; CGE</h3><p>Random-direction estimation (RGE) costs \(2N\) calls per step and finds a promising basin cheaply. When progress slows, ZOAF switches to coordinate-wise estimation (CGE): \(2d\) calls, but low-variance and accurate for late-stage refinement.</p></div>
-      <div class="pp-card reveal"><span class="pp-card__num">2</span><h3>One-shot multi-start</h3><p>A single quasi-random pool (Sobol / LHS) is drawn and evaluated once, counted toward the budget. Restarts reuse it with a rank-based schedule: top designs first, lower ranks later for exploration.</p></div>
-      <div class="pp-card reveal"><span class="pp-card__num">3</span><h3>Sliding-window monitor</h3><p>Over the last \(W = 8\) steps it tracks improvement, gradient norm and trend. A soft stall shrinks the step and widens the probe; a hard stall ends the stage and restarts from the pool. Every probe and update is clipped to the box.</p></div>
+      <div class="pp-card reveal"><span class="pp-card__num">1</span><h3>Shared zeroth-order probes</h3><p>Perturbed simulations along random directions (RGE, \(N\) sims) or along each coordinate (CGE, \(d\) sims) give finite differences of every output at once: the objective gradient \(\hat g\) and the specification Jacobian \(\hat J_s\).</p></div>
+      <div class="pp-card reveal"><span class="pp-card__num">2</span><h3>Trust-region LP step</h3><p>A linear program lowers the linearized objective while every linearized margin stays above a target \(\kappa\), inside a box of radius \(\eta\). Elastic slacks keep it solvable, and worst-case specs are lifted into one constraint per frequency point or device.</p></div>
+      <div class="pp-card reveal"><span class="pp-card__num">3</span><h3>Budget-aware search</h3><p>Feasibility-first acceptance grows or shrinks \(\eta\). Each stage starts cheap with RGE and switches to CGE when a sliding window sees progress stall; Broyden updates reuse the Jacobian, and iterated-local-search restarts leave local optima.</p></div>
     </div>
     <div class="pp-math reveal">
-      $$\hat g_{\text{RGE}} = \frac{1}{2\mu N}\sum_{k=1}^{N}\bigl(f(x+\mu u_k) - f(x-\mu u_k)\bigr)\,u_k, \qquad \hat g_{\text{CGE}}[i] = \frac{f(x+\mu e_i) - f(x-\mu e_i)}{2\mu}$$
+      $$\min_{\Delta,\;t\ge 0}\; \hat g^{\top}\Delta+\rho\,\mathbf 1^{\top}t \quad \text{s.t.}\quad s(x)+\hat J_s\Delta+t\ge\kappa,\qquad \|\Delta\|_\infty\le\eta,\qquad 0\le x+\Delta\le 1$$
     </div>
-    <div class="pp-math reveal">
-      $$x_{\text{cand}} = \operatorname{clip}\bigl(x + \eta\,\hat g,\ \ell,\ u\bigr), \qquad x \leftarrow x_{\text{cand}}\ \text{ only if } f(x_{\text{cand}}) > f(x)$$
-    </div>
-    <p class="pp-caption reveal">The RGE estimator is unbiased for the Gaussian-smoothed gradient, with smoothing bias \(O(L\mu\sqrt d)\) but mean-square error growing as \(O(d^2/N)\). That variance is what stalls RGE near an optimum, and what the switch to the deterministic, coordinate-wise CGE removes.</p>
+    <p class="pp-caption reveal">During RGE the step is restricted to the probed subspace, \(\Delta=Ua\), so the LP has only \(N+m\) variables. The target margin \(\kappa_i=\kappa_0\min(1,\eta/\eta_0)\) shrinks with the trust region, letting the final steps approach several specification boundaries at once. All constants are fixed across circuits.</p>
+    <figure class="pp-figure reveal">
+      <img src="{{ site.baseurl }}/images/papers/zoaf-workflow.png" alt="ZOAF workflow: warm start, SPICE simulation, gradient estimation and trust-region LP update">
+      <figcaption><strong>The ZOAF loop.</strong> A Sobol warm start, then repeated simulation, gradient estimation by RGE or CGE, and an LP update inside the trust region; a worse candidate is undone and the trust region shrinks.</figcaption>
+    </figure>
+    <details class="pp-details reveal"><summary>Constrained minimization in a three-parameter design space</summary>
+      <figure class="pp-figure" style="margin-top:.8rem">
+        <img src="{{ site.baseurl }}/images/papers/zoaf-designspace.png" alt="ZOAF trajectory reaching the intersection of two specification surfaces">
+        <figcaption>The objective is the sum of the parameters and each specification holds above its surface; ZOAF moves to the optimal feasible design where the two boundaries meet.</figcaption>
+      </figure>
+    </details>
   </div>
 </section>
 
-<section class="pp-section" id="playground">
+<section class="pp-section" id="results">
   <div class="pp-wrap">
-    <p class="pp-eyebrow reveal">Playground</p>
-    <h2 class="pp-h2 reveal">Watch the search spend its budget.</h2>
-    <p class="pp-lead reveal">A two-parameter toy with a broad trap basin and a narrow, deeper optimum. ZOAF spends a few calls on a quasi-random pool, descends with cheap random-direction steps, refines with coordinate steps, and restarts when a stage stalls. Compare it with a run that never restarts, and with plain random sampling under the same budget.</p>
-    <div class="pp-widget reveal" id="w-play">
+    <p class="pp-eyebrow reveal">Eight circuits</p>
+    <h2 class="pp-h2 reveal">Feasible more often, sooner, at lower power.</h2>
+    <p class="pp-lead reveal">Op-amps, OTAs, three-stage AnalogGym amplifiers and LNAs in 45&nbsp;nm and sky130, with 13 to 69 design variables and 10 to 52 lifted constraints, all simulated with ngspice. Every method gets the same budget, 10 seeds per circuit, and minimizes DC power.</p>
+    <div class="pp-widget reveal" id="w-suite">
       <div class="pp-widget__head">
         <div>
-          <p class="pp-widget__title">ZOAF on a rugged landscape <span class="pp-tag">Toy simulation</span></p>
-          <p class="pp-widget__sub">Darker is better (lower objective). Squares are the quasi-random pool, white dots are probes, paths are accepted steps, rings mark restarts. An illustration of the algorithm, not experimental data.</p>
+          <p class="pp-widget__title">ZOAF against six baselines</p>
+          <p class="pp-widget__sub" id="suite-sub"></p>
         </div>
-        <div class="pp-seg" id="seg-play" role="group" aria-label="Variant">
-          <button type="button" data-value="zoaf" aria-pressed="true">ZOAF</button>
-          <button type="button" data-value="single" aria-pressed="false">No restarts</button>
-          <button type="button" data-value="random" aria-pressed="false">Random search</button>
-        </div>
-      </div>
-      <div class="pp-play">
-        <div class="pp-play__map"><canvas id="play-map" width="560" height="560" aria-label="Optimization trajectories on a two-dimensional landscape"></canvas></div>
-        <div class="pp-play__side">
-          <div class="pp-range"><label for="play-b">Budget</label><input type="range" id="play-b" min="40" max="160" step="10" value="100"><output id="play-b-out">100</output></div>
-          <div class="pp-toy__stats">
-            <div class="pp-toy__stat"><span>Simulator calls</span><b id="play-evals">0</b></div>
-            <div class="pp-toy__stat"><span>Current phase</span><b id="play-phase">&ndash;</b></div>
-            <div class="pp-toy__stat is-ours"><span>Best value</span><b id="play-best">&ndash;</b></div>
-          </div>
-          <div><p class="pp-panel__label" style="margin:0 0 .3rem"><b>Best so far</b><span>lower is better</span></p><div class="pp-chart" id="chart-play"></div></div>
-          <div class="pp-play__btns"><button type="button" class="pp-btn pp-btn--sm" id="play-replay">Replay</button><button type="button" class="pp-btn pp-btn--sm" id="play-seed">New landscape</button></div>
+        <div class="pp-seg" id="seg-suite" role="group" aria-label="Metric">
+          <button type="button" data-value="succ" aria-pressed="true">Feasible runs</button>
+          <button type="button" data-value="sims" aria-pressed="false">Sims to feasible</button>
+          <button type="button" data-value="power" aria-pressed="false">Mean power</button>
         </div>
       </div>
-      <div class="pp-legend"><span><i style="background:#f3c88f"></i>RGE step</span><span><i style="background:#d9772e"></i>CGE step</span><span><i class="sq" style="background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink)"></i>pool point</span><span><i style="background:#cf8c4a"></i>best found (star)</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="pp-section pp-section--tint" id="amplifier">
-  <div class="pp-wrap">
-    <p class="pp-eyebrow reveal">22-parameter amplifier</p>
-    <h2 class="pp-h2 reveal">Ahead early, and still ahead at the end.</h2>
-    <p class="pp-lead reveal">A two-stage cascaded signal-conditioning amplifier with 22 tunable components, three figures of merit to minimize, a 100-call budget and <strong>100 random seeds per method</strong>. ZOAF has the best median on all three; on peaking its median is <strong>5.7&times;</strong> lower than the best baseline.</p>
-    <div class="pp-widget reveal" id="w-conv">
-      <div class="pp-widget__head">
-        <div>
-          <p class="pp-widget__title">Best-so-far convergence: hover to compare</p>
-          <p class="pp-widget__sub">Median over 100 seeds (lines) and inter-quartile range (band), log scale, lower is better. Pick a baseline on the right to highlight it; the ring marks where ZOAF's median first matches that baseline's 100-call median.</p>
-        </div>
-        <div class="pp-seg" id="seg-fom" role="group" aria-label="Figure of merit">
-          <button type="button" data-value="peaking" aria-pressed="true">Peaking</button>
-          <button type="button" data-value="ripple" aria-pressed="false">Ripple</button>
-          <button type="button" data-value="overshoot" aria-pressed="false">Overshoot</button>
-        </div>
-      </div>
-      <p class="pp-conv__summary" id="conv-summary"></p>
-      <div class="pp-conv pp-conv--wide">
-        <div><div class="pp-chart" id="chart-conv"></div>
-          <div class="pp-legend"><span><i style="background:var(--s-ours)"></i>ZOAF</span><span><i style="background:var(--s-mezo)"></i><span id="conv-sel-name">selected baseline</span></span><span><i style="background:#b9c2cf"></i>other baselines</span></div></div>
-        <div class="pp-conv__read" id="conv-read" aria-live="polite"></div>
-      </div>
-      <p class="pp-caption">Curves digitized from the paper&rsquo;s vector figures; final medians agree with Tables&nbsp;III&ndash;V to three digits. DNN-Opt samples randomly for 99 calls and evaluates one recommended design at call 100, so its trace is a step and no speed-up is quoted against it.</p>
-    </div>
-
-    <div class="pp-widget reveal" id="w-seeds">
-      <div class="pp-widget__head">
-        <div>
-          <p class="pp-widget__title">Across 100 seeds</p>
-          <p class="pp-widget__sub">For each method: the thin line spans min to max, the bar spans the 10th to 90th percentile, the dot is the median and the tick the mean. Short bars far to the left are what you want.</p>
-        </div>
-        <div class="pp-seg" id="seg-seeds" role="group" aria-label="Figure of merit">
-          <button type="button" data-value="peaking" aria-pressed="true">Peaking</button>
-          <button type="button" data-value="ripple" aria-pressed="false">Ripple</button>
-          <button type="button" data-value="overshoot" aria-pressed="false">Overshoot</button>
-        </div>
-      </div>
-      <div class="pp-chart" id="chart-seeds"></div>
-      <p class="pp-caption" id="seeds-note"></p>
-    </div>
-    <p class="pp-takeaway reveal"><b>Robust tails.</b> On overshoot every baseline's worst seed lands between 15.2% and 21.2%, 2.5&ndash;3.4&times; above ZOAF's 6.15%. The 100-call budget is a saturated regime here: every median curve has flattened before call 100.</p>
-  </div>
-</section>
-
-<section class="pp-section" id="opamp">
-  <div class="pp-wrap">
-    <p class="pp-eyebrow reveal">Three-stage op-amp</p>
-    <h2 class="pp-h2 reveal">Top-left is where you want to be.</h2>
-    <p class="pp-lead reveal">Ten passive components (\(R_{1..8}\), \(C_{1,2}\)), three figures of merit maximized one at a time under a 300-call budget. ZOAF ties the best DC gain in 72 calls instead of 200, and its gain&ndash;bandwidth product is <strong>~180&times;</strong> that of CMA-ES &mdash; in about a second of runtime, where the GP-based methods take over 20 minutes.</p>
-    <div class="pp-widget reveal" id="w-opamp">
-      <div class="pp-widget__head">
-        <div>
-          <p class="pp-widget__title">Figure of merit vs. runtime</p>
-          <p class="pp-widget__sub">Best value found (higher is better) against wall-clock time; both axes logarithmic except power efficiency. Hover a point for its convergence call and evaluation count.</p>
-        </div>
-        <div class="pp-seg" id="seg-opamp" role="group" aria-label="Figure of merit">
-          <button type="button" data-value="gain" aria-pressed="true">DC gain</button>
-          <button type="button" data-value="gbp" aria-pressed="false">GBP</button>
-          <button type="button" data-value="eff" aria-pressed="false">Power eff.</button>
-        </div>
-      </div>
-      <div class="pp-chart" id="chart-opamp"></div>
-      <p class="pp-caption" id="opamp-note"></p>
+      <div class="pp-chart" id="chart-suite"></div>
+      <div class="pp-legend" id="suite-legend"></div>
+      <p class="pp-caption">From the paper&rsquo;s tables. AutoCkt finds no feasible design on any circuit and is not drawn.</p>
     </div>
     <figure class="pp-figure reveal">
-      <img src="{{ site.baseurl }}/images/papers/zoaf-circuits.png" alt="Schematics of the three-stage op-amp and the two-stage cascaded signal-conditioning amplifier">
-      <figcaption>(a) The three-stage op-amp, each stage a high-gain macromodel. (b) The 22-parameter two-stage cascaded signal-conditioning amplifier. Both are simulated with PySpice; the RF matching network uses ADS 2021 through netlist edits.</figcaption>
+      <img src="{{ site.baseurl }}/images/papers/zoaf-convergence.png" alt="Fraction of feasible runs and best feasible power over SPICE simulations on four circuits">
+      <figcaption><strong>Convergence on four circuits.</strong> Top: share of runs that have reached feasibility. Bottom: median best feasible power. ZOAF keeps lowering power after it reaches feasibility.</figcaption>
     </figure>
+    <p class="pp-takeaway reveal"><b>Why the power is lower.</b> ZOAF&rsquo;s final designs sit where several specifications are tight at once: on average 2.8&ndash;5.0 specifications end within 1% of their bound, against 0.4&ndash;4.0 for CMA-ES and 1.2&ndash;2.3 for TuRBO. That is the LP using every specification gradient as it trades power against the constraints.</p>
+    <details class="pp-details reveal"><summary>The benchmark circuits</summary>
+      <figure class="pp-figure" style="margin-top:.8rem">
+        <img src="{{ site.baseurl }}/images/papers/zoaf-circuits.png" alt="Schematics of the LNA, DFCFC2, folded-cascode OTA and TCFC benchmark circuits">
+        <figcaption>(a) Inductively degenerated cascode LNA. (b) DFCFC2 three-stage amplifier, sized per transistor in the 69-variable DFCFC2-pd. (c) Folded-cascode OTA. (d) TCFC three-stage amplifier from AnalogGym.</figcaption>
+      </figure>
+    </details>
   </div>
 </section>
 
-<section class="pp-section pp-section--tint" id="rf">
+<section class="pp-section pp-section--tint" id="ablation">
   <div class="pp-wrap">
-    <p class="pp-eyebrow reveal">RF matching network</p>
-    <h2 class="pp-h2 reveal">Reliable, not just lucky once.</h2>
-    <p class="pp-lead reveal">Fifteen lumped elements tuned for the deepest return loss \(|S_{22}|\) at 94&nbsp;GHz, 150 calls, 10 runs per method. Below about &minus;40&nbsp;dB the engineering return diminishes, so the comparison that matters is the run-to-run mean.</p>
-    <div class="pp-widget reveal" id="w-rf">
+    <p class="pp-eyebrow reveal">Ablation</p>
+    <h2 class="pp-h2 reveal">Every component moves the design down and to the left.</h2>
+    <p class="pp-lead reveal">Starting from basic ZO, which follows the gradient of a single penalized merit, the components are added one at a time. All variants share the same Sobol pool, acceptance rules and budget.</p>
+    <div class="pp-widget reveal" id="w-ablate">
       <div class="pp-widget__head">
         <div>
-          <p class="pp-widget__title">Return loss over 10 runs</p>
-          <p class="pp-widget__sub">Dot: mean, bar: &plusmn; one standard deviation, ring: best single run. Further left is a deeper match.</p>
+          <p class="pp-widget__title">Building ZOAF piece by piece <span class="pp-tag">Step through</span></p>
+          <p class="pp-widget__sub">Mean final power and simulations to the first feasible design on the six amplifier circuits; feasible runs out of 80 in parentheses. Lower-left is better.</p>
+        </div>
+        <div class="pp-pipe__btns"><button type="button" class="pp-btn pp-btn--sm" id="abl-reset">Reset</button><button type="button" class="pp-btn pp-btn--sm pp-btn--primary" id="abl-next">Add next component</button></div>
+      </div>
+      <div class="pp-chart" id="chart-ablate"></div>
+      <p class="pp-pipe__cap" id="abl-cap" aria-live="polite" style="margin-top:.6rem"></p>
+      <p class="pp-caption">End points from the paper&rsquo;s text; intermediate points read from its vector figure.</p>
+    </div>
+    <p class="pp-takeaway reveal"><b>Robust without tuning.</b> Varying the window length, the number of random directions or the probe radius changes the median final power by less than 2% on average, and the default constants reach feasibility fastest. On the 69-variable DFCFC2-pd, staying in RGE instead of switching to CGE cuts the median final power by 45%.</p>
+  </div>
+</section>
+
+<section class="pp-section" id="objectives">
+  <div class="pp-wrap">
+    <p class="pp-eyebrow reveal">Beyond power</p>
+    <h2 class="pp-h2 reveal">The same constants, three other objectives.</h2>
+    <p class="pp-lead reveal">Bandwidth maximization on TCFC, spiral-inductor area on the 2-stage LNA and the small-signal figure of merit \(\mathrm{FoM}_S=\mathrm{UGBW}\cdot C_L/P\) on DFCFC2-pd, each with power as an extra constraint. ZOAF succeeds in 29 of 30 runs and reaches feasibility fastest on all three tasks.</p>
+    <div class="pp-widget reveal" id="w-obj">
+      <div class="pp-widget__head">
+        <div>
+          <p class="pp-widget__title">Three non-power objectives</p>
+          <p class="pp-widget__sub">10 runs per task, 3000 simulations per run. Feasible runs, mean simulations to the first feasible design and mean objective over feasible runs; best per column in bold.</p>
         </div>
       </div>
-      <div class="pp-chart" id="chart-rf"></div>
+      <div class="pp-tablewrap" id="table-obj"></div>
+      <p class="pp-caption">Power limits: 100&nbsp;&mu;W for TCFC, 10&nbsp;mW for the 2-stage LNA and 300&nbsp;&mu;W for DFCFC2-pd. ZOAF cuts inductor area by 40% against the best baseline, and on DFCFC2-pd its median FoM matches tSS-BO&rsquo;s (4578 vs. 4580) with ten feasible runs instead of seven.</p>
     </div>
-    <p class="pp-takeaway reveal"><b>Takeaway.</b> GP-EI and GP-PI average &minus;22.5 and &minus;26.4&nbsp;dB, short of the practical &minus;30&nbsp;dB threshold; GP-Mixer-AF barely clears &minus;40&nbsp;dB, and the strongest baseline, GASPAD, averages &minus;45.8&nbsp;dB. ZOAF averages &minus;57.7&nbsp;dB, with a tighter spread than GP-Mixer-AF.</p>
+    <div class="pp-widget reveal" id="w-runtime">
+      <div class="pp-widget__head">
+        <div>
+          <p class="pp-widget__title">Wall-clock time per run</p>
+          <p class="pp-widget__sub">Average over eight circuits, 10 runs each, on the same server. ZOAF trains no surrogate or policy, so almost all of its time is simulation.</p>
+        </div>
+      </div>
+      <div class="pp-chart" id="chart-runtime"></div>
+    </div>
   </div>
 </section>

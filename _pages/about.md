@@ -49,14 +49,14 @@ You can find more details on [Google Scholar](https://scholar.google.com/citatio
 </div>
 </div>
 
-<div class='paper-box'><div class='paper-box-image'><div><div class="badge badge--review">Under review</div><img src='{{ site.baseurl }}/images/zoaf.png' alt="ZOAF" width="100%"></div></div>
+<div class='paper-box'><div class='paper-box-image'><div><div class="badge badge--preprint">arXiv 2026</div><img src='{{ site.baseurl }}/images/zoaf.png' alt="ZOAF" width="100%"></div></div>
 <div class='paper-box-text' markdown="1">
 
 [ZOAF: Towards Efficient Zeroth-Order Optimization for Analog/RF Circuit Design]({{ site.baseurl }}/papers/zoaf/)
 
 **Liyan Tan**, Yequan Zhao, Jinming Lu, Ben F. Jamroz, Ari Feldman, Zheng Zhang
 
-<span class="paper-keywords">Analog/RF circuit sizing · Simulation-Efficient Optimization</span>
+<span class="paper-keywords">Analog/RF circuit sizing · Zeroth-order optimization · Trust-region LP</span>
 
 <div class="paper-actions"><a class="pill-btn pill-btn--primary" href="{{ site.baseurl }}/papers/zoaf/"><i class="fas fa-book-open" aria-hidden="true"></i> Project page</a><a class="pill-btn" href="https://github.com/LiyanTan111/ZOAF"><i class="fab fa-github" aria-hidden="true"></i> Code</a></div>
 </div>
@@ -88,6 +88,19 @@ You can find more details on [Google Scholar](https://scholar.google.com/citatio
 <span class="paper-keywords">On-device LLM training · Forward-only optimization · RLVR</span>
 
 <div class="paper-actions"><a class="pill-btn pill-btn--primary" href="{{ site.baseurl }}/papers/mobilespec/"><i class="fas fa-book-open" aria-hidden="true"></i> Project page</a><a class="pill-btn" href="https://arxiv.org/abs/2611.04797"><i class="ai ai-arxiv" aria-hidden="true"></i> arXiv</a></div>
+</div>
+</div>
+
+<div class='paper-box'><div class='paper-box-image'><div><div class="badge badge--preprint">arXiv 2026</div><img src='{{ site.baseurl }}/images/adaie.png' alt="AdaIE" width="100%"></div></div>
+<div class='paper-box-text' markdown="1">
+
+[Controlling Action-Head Co-Adaptation to VLM Representation Anisotropy](https://arxiv.org/abs/2611.04006)
+
+Ruijie Zhang, Jiayin Zheng, Yequan Zhao, **Liyan Tan**, Ziyue Liu, Zhengyang Wang, Kunpeng Song, Nathan Zhao, Jian Yao, Yin Zhang, Zheng Zhang
+
+<span class="paper-keywords">Vision-language-action models · Representation geometry · Robot learning</span>
+
+<div class="paper-actions"><a class="pill-btn" href="https://arxiv.org/abs/2611.04006"><i class="ai ai-arxiv" aria-hidden="true"></i> arXiv</a></div>
 </div>
 </div>
 
