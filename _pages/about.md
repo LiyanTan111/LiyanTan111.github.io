@@ -49,7 +49,7 @@ You can find more details on [Google Scholar](https://scholar.google.com/citatio
 </div>
 </div>
 
-<div class='paper-box'><div class='paper-box-image'><div><div class="badge badge--preprint">arXiv 2026</div><img src='{{ site.baseurl }}/images/zoaf.png' alt="ZOAF" width="100%"></div></div>
+<div class='paper-box'><div class='paper-box-image'><div><div class="badge badge--review">Under review</div><img src='{{ site.baseurl }}/images/zoaf.png' alt="ZOAF" width="100%"></div></div>
 <div class='paper-box-text' markdown="1">
 
 [ZOAF: Towards Efficient Zeroth-Order Optimization for Analog/RF Circuit Design]({{ site.baseurl }}/papers/zoaf/)
